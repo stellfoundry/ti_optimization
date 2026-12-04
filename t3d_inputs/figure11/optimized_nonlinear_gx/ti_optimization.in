@@ -1,0 +1,63 @@
+[grid]
+  N_radial = 9
+  rho_edge = 0.7
+  flux_label = 'torflux'
+
+[time]
+  dtau     = 0.1
+  #N_steps  = 40
+  t_max = 10.0
+  alpha    = 1.0
+  newton_tolerance = 0.02
+  newton_threshold = 0.01
+  max_newton_iter = 3
+
+[[model]]
+  # Full nonlinear GX, using the same ion-only / adiabatic-electron setup
+  # represented by the AI_GX surrogate.
+  model = "GX"
+  gx_template = "gx_template.in"
+  gx_outputs = "gx-flux-tubes/"
+  gpus_per_gx = 1  # 8 radii x (base + ion-temperature perturbation) = 16 GPUs
+  zeta_center = [0.0]
+  adiabatic_species = "electron"
+  electromagnetic = false
+  # Per-radius values keep the DESC field-line length at 75.4, matching AI_GX.
+  npol = [0.607627611631, 0.605319181489, 0.602691597078, 0.599705726971,
+          0.596318124014, 0.592489007561, 0.588191292346, 0.583419244133]
+  monitor_time = 30
+  stall_abort_count = 20
+  D_neo = 0.0
+
+[[species]]
+type = "hydrogen"
+density = {core = 0.35, edge = 0.29, alpha=1, evolve = false}
+temperature = {core = 1.0, edge = 0.8, evolve = true}
+aux_particle_source = { height = 0, width = 0.2, center = 0.5 }
+aux_power_source = { height = 0, width = 0.2, center = 0.4 }
+density_relu_flux = {critical_gradient = 100, slope = 0}
+pressure_relu_flux = {critical_gradient = 0.1, slope = 1.2}
+
+[[species]]
+type = "electron"
+density = {core = 0.35, edge = 0.29, alpha=1, evolve = false}
+temperature = {core = 6.7, edge = 0.8, alpha=2, evolve = false}
+aux_particle_source = { height = 0, width = 0.2, center = 0.5 }
+aux_power_source = { height = 0, width = 0.2, center = 0.5 }
+density_relu_flux = {critical_gradient = 100, slope = 0}
+pressure_relu_flux = {critical_gradient = 100, slope = 0}
+
+[geometry]
+  geo_option = "desc"
+  geo_file = "final.h5"
+
+[physics]
+  collisions = true
+  alpha_heating = false
+  radiation = false
+  update_equilibrium = false
+  turbulent_exchange = false
+
+[log]
+  output_netcdf = true
+  output_adios2 = true
